@@ -131,22 +131,29 @@ article :is(h2,h3,h4):hover>a:after,article :is(h2,h3,h4)>a:focus-visible:after{
 .katex-display{margin:.75em auto;overflow:auto hidden;padding:.25em 0}
 footer{border-top:1px solid #e3e7e7;margin:46px 0 0;padding:24px 0 48px;color:var(--muted);font:14px var(--ui)}
 @media(max-width:1120px){
- aside{visibility:hidden;opacity:0;position:fixed;inset:0;z-index:7;width:auto;background:#192d3126;transition:opacity .18s,visibility 0s .18s}
+ html{scroll-padding-top:68px}
+ #menu{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:var(--paper);width:100%;height:50px;margin:0 0 21px;border-bottom:1px solid #d5e3e1;text-align:left;font:14px var(--ui);color:#183e44}
+ #menu:before{content:"";width:7px;height:7px;flex:none;background:var(--teal);transform:rotate(var(--turn,0deg));transition:transform .42s cubic-bezier(.2,.8,.25,1.3)}
+ .sectionName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+ .contentsLabel{font-size:12px;color:var(--teal)}
+ #menu .plus{font:20px/1 var(--ui);margin-left:-5px;color:var(--teal)}
+ aside{visibility:hidden;opacity:0;position:fixed;inset:0;z-index:8;width:auto;background:#112d3440;transition:opacity .18s,visibility 0s .18s}
  aside:not(.open) #toc .branch{visibility:hidden}
  aside.open{visibility:visible;opacity:1;transition-delay:0s}
+ html:has(aside.open){overflow:hidden}
  aside #toc{transform:translateY(-9px);transition:transform .26s var(--ease)}
  aside.open #toc{transform:none}
- #toc{position:absolute;margin:0;right:12px;top:10px;max-height:calc(100dvh - 20px);width:min(362px,100% - 24px);background:white;padding:28px 37px 12px;box-shadow:0 3px 26px #0001;font-size:15px}
- #toc a{padding-bottom:14px}
+ #toc{position:absolute;margin:0;left:50%;translate:-50% 0;top:max(10px,env(safe-area-inset-top));max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(480px,100% - 24px);background:white;padding:0 18px 14px 34px;border-radius:8px;box-shadow:0 12px 45px #14323820;font-size:15px;overscroll-behavior:contain;scroll-padding-top:54px}
+ #dismiss{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:white;width:calc(100% + 52px);height:50px;margin:0 -18px 6px -34px;padding:0 17px;border-bottom:1px solid #dde7e6;font:23px var(--ui);color:var(--teal)}
+ #dismiss:before{content:"Contents";font:600 16px var(--ui)}
+ #toc a,#toc .topics>div>a,#toc .topics>div>a:last-child{padding:10px 0;line-height:24px;min-height:44px}
+ #toc>a{font-weight:500;color:#233c41}
  #toc .branch{grid-template-rows:1fr;transition:none}
  #toc .branch>div>a{opacity:1;transform:none;transition:none}
- #toc .topics>div>a{font-size:14px;padding-bottom:12px}
+ #toc .topics>div>a{font-size:14px}
  aside.open #toc .branch{visibility:visible}
- #menu span{display:inline-block;transition:transform .24s ease}
- #menu[aria-expanded=true] span{transform:rotate(45deg)}
- #dismiss{display:block;position:absolute;right:4px;top:5px}
- #menu{display:block;font:14px var(--ui);margin:0 0 20px;padding:6px 0;color:var(--teal)}
- #menu span{margin-left:4px}
+ #toc a[aria-current]{color:var(--teal);font-weight:600}
+ #toc .cursor{margin-top:10px}
  .film{width:min(88vw,940px)}
 }
 @media(max-width:740px){
@@ -628,7 +635,7 @@ body:has(#horizon dialog[open]){overflow:hidden}
   <a class="external" href="https://youtu.be/Yq47Wtz2T38" rel="noopener" target="_blank" hidden>Watch on YouTube ↗</a>
  </div>
  <div class="reading">
-  <button id="menu" aria-controls="toc" aria-expanded="false">Contents <span aria-hidden="true">+</span></button>
+  <button id="menu" aria-controls="toc" aria-expanded="false"><span class="sectionName">Introduction</span><span class="contentsLabel">Contents</span><span class="plus" aria-hidden="true">+</span></button>
   <aside>
    <nav id="toc" aria-label="Article contents">
     <span class="cursor" aria-hidden="true"></span>
@@ -1045,6 +1052,9 @@ new ResizeObserver(decorate).observe(tiles);
 const menu=$('#menu'),aside=$('aside'),toc=$('#toc');
 const items=Array.from(toc.querySelectorAll('a'),a=>({a,section:$(a.hash)}));
 const cursor=toc.querySelector('.cursor');
+const dismiss=$('#dismiss');
+toc.prepend(dismiss);
+let turns=0;
 const branches=Array.from(toc.querySelectorAll('.branch'));
 const compact=matchMedia('(max-width:1120px)');
 const still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -1087,7 +1097,7 @@ function moveMarker(animate){
 function revealCurrent(){
  if(!selected||(compact.matches&&!aside.classList.contains('open')))return;
  const y=selected.offsetTop, end=y+selected.offsetHeight;
- if(y<toc.scrollTop+10||end>toc.scrollTop+toc.clientHeight-10)
+ if(y<toc.scrollTop+(compact.matches?56:10)||end>toc.scrollTop+toc.clientHeight-10)
   toc.scrollTo({top:y-toc.clientHeight*.48,behavior:still.matches||compact.matches?'instant':'smooth'});
 }
 toc.addEventListener('transitionend',e=>{if(e.propertyName==='grid-template-rows')revealCurrent()});
@@ -1096,7 +1106,10 @@ function highlight(){
  if(selected===current.a)return;
  const previous=selected;
  selected?.removeAttribute('aria-current');
+ if(previous)turns+=items.findIndex(i=>i.a===current.a)>items.findIndex(i=>i.a===previous)?-90:90;
  selected=current.a;
+ menu.querySelector('.sectionName').textContent=selected.textContent;
+ menu.style.setProperty('--turn',turns+'deg');
  selected.setAttribute('aria-current','location');
  for(const branch of branches){
   const open=branch.previousElementSibling===selected||branch.contains(selected);
@@ -1125,12 +1138,32 @@ for(const group of branches)new ResizeObserver(settleSidebar).observe(group);
 function toggleMenu(open,restore=false){
  aside.classList.toggle('open',open);
  menu.setAttribute('aria-expanded',String(open));
- if(open){moveMarker(false);revealCurrent();selected.focus({preventScroll:true})}
- else if(restore)menu.focus({preventScroll:true});
+ for(const el of [menu,$('.lead'),$('article')])el.inert=open;
+ if(open){
+  hide();aside.setAttribute('role','dialog');aside.setAttribute('aria-modal','true');aside.setAttribute('aria-label','Contents');
+  moveMarker(false);revealCurrent();selected.focus({preventScroll:true});
+ }else{
+  for(const name of ['role','aria-modal','aria-label'])aside.removeAttribute(name);
+  if(restore)menu.focus({preventScroll:true});
+ }
 }
 menu.onclick=()=>toggleMenu(true);
-aside.onclick=e=>{if(compact.matches && e.target!==toc)toggleMenu(false,!e.target.closest('a'))};
-aside.onfocusout=e=>{if(compact.matches&&e.relatedTarget&&!aside.contains(e.relatedTarget))toggleMenu(false)};
+aside.onclick=e=>{
+ if(!compact.matches)return;
+ const link=e.target.closest('a');
+ if(link){
+  toggleMenu(false);
+  const target=$(link.hash);
+  target.tabIndex=-1;target.focus({preventScroll:true});
+ }else if(e.target===aside||e.target.closest('#dismiss'))toggleMenu(false,true);
+};
+aside.onkeydown=e=>{
+ if(e.key!=='Tab'||!compact.matches)return;
+ const last=items[items.length-1].a;
+ if(e.shiftKey&&e.target===dismiss){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&e.target===last){e.preventDefault();dismiss.focus()}
+};
+compact.addEventListener('change',()=>{if(aside.classList.contains('open'))toggleMenu(false)});
 highlight();
 const box=$('#note'), label=$('.noteHead span'), text=$('.noteText');
 let active=null, pinned=false, closeTimer, anchor;
