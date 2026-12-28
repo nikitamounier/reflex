@@ -134,7 +134,11 @@ footer{border-top:1px solid #e3e7e7;margin:46px 0 0;padding:24px 0 48px;color:va
  html{scroll-padding-top:68px}
  #menu{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:var(--paper);width:100%;height:50px;margin:0 0 21px;border-bottom:1px solid #d5e3e1;text-align:left;font:14px var(--ui);color:#183e44}
  #menu:before{content:"";width:7px;height:7px;flex:none;background:var(--teal);transform:rotate(var(--turn,0deg));transition:transform .42s cubic-bezier(.2,.8,.25,1.3)}
- .sectionName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+ .sectionName{display:flex;align-items:center;min-width:0;white-space:nowrap;flex:1}
+ .sectionName .parent{color:#587477;font-size:13px;flex:none}
+ .sectionName .parent::after{content:"";display:inline-block;width:5px;height:5px;border:solid #83a2a3;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 10px 2px 8px}
+ .sectionName .current{overflow:hidden;text-overflow:ellipsis}
+ @media(max-width:480px){#menu:has(.parent) .contentsLabel{display:none}#menu:has(.parent) .plus{margin:0 4px}}
  .contentsLabel{font-size:12px;color:var(--teal)}
  #menu .plus{font:20px/1 var(--ui);margin-left:-5px;color:var(--teal)}
  aside{visibility:hidden;opacity:0;position:fixed;inset:0;z-index:8;width:auto;background:#112d3440;transition:opacity .18s,visibility 0s .18s}
@@ -1102,13 +1106,32 @@ function revealCurrent(){
 }
 toc.addEventListener('transitionend',e=>{if(e.propertyName==='grid-template-rows')revealCurrent()});
 function highlight(){
- const current=items.filter(({section})=>section.getBoundingClientRect().top<=Math.min(170,innerHeight*.25)).pop()||items[0];
+ const current=items.filter(({section})=>section.getBoundingClientRect().top<=(compact.matches?80:Math.min(170,innerHeight*.25))).pop()||items[0];
  if(selected===current.a)return;
  const previous=selected;
  selected?.removeAttribute('aria-current');
  if(previous)turns+=items.findIndex(i=>i.a===current.a)>items.findIndex(i=>i.a===previous)?-90:90;
  selected=current.a;
- menu.querySelector('.sectionName').textContent=selected.textContent;
+ const sectionName=menu.querySelector('.sectionName');
+ const parent=selected.closest('.branch')?.previousElementSibling;
+ const shortName={
+  '#robotics':'Robotics','#models':'Today’s models','#inside':'Inside the models',
+  '#action-space':'Reflex’s action space','#tokenizer':'Ora’s tokenizer','#velocity':'Wrist velocity',
+  '#decoder':'Ora’s action decoder','#decisions':'Action timing','#retention':'What Ora remembers',
+  '#recall':'How Ora uses memory','#image-patches':'Redundant patches',
+  '#reflex-memory':'Motion in current tokens','#where-is-memory':'Where is the memory?'
+ };
+ const crumb=document.createElement('span');
+ crumb.className='current';
+ crumb.textContent=parent ? (shortName[selected.hash] || selected.textContent) : ({'#robotics':'Robotics & superintelligence','#models':'Today’s models','#inside':'Inside the models','#future':'The future of action models'}[selected.hash] || selected.textContent);
+ sectionName.replaceChildren(crumb);
+ if(parent){
+  const prefix=document.createElement('span');
+  prefix.className='parent';
+  prefix.textContent=shortName[parent.hash]||parent.textContent;
+  sectionName.prepend(prefix);
+ }
+ menu.setAttribute('aria-label','Contents, '+(parent?parent.textContent+' › ':'')+selected.textContent);
  menu.style.setProperty('--turn',turns+'deg');
  selected.setAttribute('aria-current','location');
  for(const branch of branches){
