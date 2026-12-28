@@ -132,15 +132,18 @@ article :is(h2,h3,h4):hover>a:after,article :is(h2,h3,h4)>a:focus-visible:after{
 footer{border-top:1px solid #e3e7e7;margin:46px 0 0;padding:24px 0 48px;color:var(--muted);font:14px var(--ui)}
 @media(max-width:1120px){
  html{scroll-padding-top:68px}
- #menu{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:var(--paper);width:100%;height:50px;margin:0 0 21px;border-bottom:1px solid #d5e3e1;text-align:left;font:14px var(--ui);color:#183e44}
- #menu:before{content:"";width:7px;height:7px;flex:none;background:var(--teal);transform:rotate(var(--turn,0deg));transition:transform .42s cubic-bezier(.2,.8,.25,1.3)}
+ #menu{display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:6;background:var(--paper);width:100%;height:52px;margin:0 0 21px;border-bottom:1px solid #dfe8e7;text-align:left;font:14px/20px var(--ui);color:#18393d}
+ #menu:before{content:"";width:7px;height:7px;flex:none;background:var(--teal);transform:rotate(var(--turn,0deg));transition:transform .28s cubic-bezier(.2,.6,.35,1)}
+ @media(prefers-reduced-motion:reduce){#menu:before{transition:none}}
  .sectionName{display:flex;align-items:center;min-width:0;white-space:nowrap;flex:1}
- .sectionName .parent{color:#587477;font-size:13px;flex:none}
- .sectionName .parent::after{content:"";display:inline-block;width:5px;height:5px;border:solid #83a2a3;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 10px 2px 8px}
- .sectionName .current{overflow:hidden;text-overflow:ellipsis}
- @media(max-width:480px){#menu:has(.parent) .contentsLabel{display:none}#menu:has(.parent) .plus{margin:0 4px}}
+ .sectionName .parent{display:flex;align-items:center;color:#5a7576;font-size:13px;flex:none}
+ .sectionName .parent::after{content:"";width:5px;height:5px;border:solid #93acab;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 12px 0 9px}
+ .sectionName .current{overflow:hidden;text-overflow:ellipsis;font-weight:500;letter-spacing:-.012em}
  .contentsLabel{font-size:12px;color:var(--teal)}
- #menu .plus{font:20px/1 var(--ui);margin-left:-5px;color:var(--teal)}
+ #menu .plus{font-size:0;position:relative;width:28px;height:16px;border-left:1px solid #d9e5e4;flex:none}
+ #menu .plus:after{content:"";position:absolute;right:0;top:7px;background:var(--teal);width:15px;height:1.5px;box-shadow:0 -5px var(--teal),0 5px var(--teal)}
+ @media(max-width:480px){.contentsLabel{display:none}}
+ @media(max-width:355px){#menu{gap:8px;font-size:13px}.sectionName .parent{font-size:12px}.sectionName .parent::after{margin:0 9px 0 6px}}
  aside{visibility:hidden;opacity:0;position:fixed;inset:0;z-index:8;width:auto;background:#112d3440;transition:opacity .18s,visibility 0s .18s}
  aside:not(.open) #toc .branch{visibility:hidden}
  aside.open{visibility:visible;opacity:1;transition-delay:0s}
